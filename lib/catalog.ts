@@ -405,12 +405,22 @@ export async function withExcerpts(ps: Problem[]): Promise<Card[]> {
 /** Problems that ask for a value: their statement depends on a placeholder defined as `sorry` upstream. */
 export const answerPlaceholder = (id: string): string | null => (PLACEHOLDERS as Record<string, string[]>)[id]?.[0] ?? null;
 
+/** A legacy arXiv id such as math.0608009 is one Lean module segment. */
+function templateModule(p: Pick<FullProblem, "file" | "module">): string {
+  const dotted = /^FormalConjectures\/Arxiv\/(math\.\d{7})\//.exec(p.file)?.[1];
+  if (!dotted) return p.module;
+  const unquoted = `FormalConjectures.Arxiv.${dotted}.`;
+  return p.module.startsWith(unquoted)
+    ? `FormalConjectures.Arxiv.«${dotted}».${p.module.slice(unquoted.length)}`
+    : p.module;
+}
+
 export function skeleton(p: FullProblem, polarity: "proof" | "disproof" = "proof", handle = "<your GitHub handle>") {
   const ph = answerPlaceholder(p.id);
   if (ph) {
     // The upstream statement contains `${ph}`, defined as `sorry`: supply the value and prove the statement with it.
     return [
-      `import ${p.module}`,
+      `import ${templateModule(p)}`,
       ``,
       `-- Problem: ${p.title} (it asks for a value)`,
       `-- Upstream: formal-conjectures ${p.file}:${p.line} (declaration ${p.decl}; placeholder ${ph} := sorry)`,
@@ -430,7 +440,7 @@ export function skeleton(p: FullProblem, polarity: "proof" | "disproof" = "proof
   }
   const target = polarity === "proof" ? `type_of% @${p.decl}` : `¬ (type_of% @${p.decl})`;
   return [
-    `import ${p.module}`,
+    `import ${templateModule(p)}`,
     ``,
     `-- Problem: ${p.title}`,
     `-- Upstream: formal-conjectures ${p.file}:${p.line} (declaration ${p.decl})`,
@@ -447,7 +457,7 @@ export function skeleton(p: FullProblem, polarity: "proof" | "disproof" = "proof
 export function reductionSkeleton(p: FullProblem, n = 1, handle = "<your GitHub handle>") {
   const ns = "OMA.R_" + `${p.id}.R${n}`.replace(/[^A-Za-z0-9]/g, "_");
   return [
-    `import ${p.module}`,
+    `import ${templateModule(p)}`,
     ``,
     `-- Reduction ${p.id}.R${n} of ${p.title}`,
     `-- Credit: @${handle}`,

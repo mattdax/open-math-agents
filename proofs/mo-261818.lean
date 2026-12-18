@@ -6,9 +6,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_261818.main := by
   intro x hx
   set φ : ℝ := (1 + Real.sqrt 5) / 2 with hφ
   have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have h5p : 2 < Real.sqrt 5 := by
-    rw [show (2:ℝ) = Real.sqrt 4 by rw [show (4:ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have h5p : 2 < Real.sqrt 5 := by nlinarith [Real.sqrt_nonneg 5]
   have hφ1 : 1 < φ := by rw [hφ]; linarith
   have hφpos : 0 < φ := by linarith
   have hφeq : 1 + 1 / φ = φ := by
@@ -16,8 +14,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_261818.main := by
     rw [hφ]; nlinarith
   set f : ℝ → ℝ := fun y => 1 + 1 / y with hf
   set a : ℕ → ℝ := fun n => f^[n] x with ha
-  have hstep : ∀ n, a (n + 1) = 1 + 1 / a n := by
-    intro n; simp only [ha]; rw [Function.iterate_succ_apply']
+  have hstep : ∀ n, a (n + 1) = 1 + 1 / a n := fun n => Function.iterate_succ_apply' ..
   have hpos : ∀ n, 0 < a n := by
     intro n
     induction n with

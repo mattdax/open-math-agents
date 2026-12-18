@@ -23,20 +23,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_387120.main := by
   -- bound 2
   have hMA : ‖M (A h)‖ ≤ ‖M‖ * x := M.le_opNorm _
   have hMC : ‖M (M (M (C h)))‖ ≤ ‖M‖ * y := M.le_opNorm _
-  have b2 : a * ⟪M (A h), M (A h)⟫_ℝ ≤ |a| * ‖M‖^2 * x^2 := by
+  have sq : ∀ (c : ℝ) (z : F) (w : ℝ), ‖z‖ ≤ ‖M‖ * w → c * ⟪z, z⟫_ℝ ≤ |c| * ‖M‖^2 * w^2 := by
+    intro c z w hz
     rw [real_inner_self_eq_norm_sq]
-    have h0 : ‖M (A h)‖^2 ≤ (‖M‖ * x)^2 := pow_le_pow_left₀ (norm_nonneg _) hMA 2
-    calc a * ‖M (A h)‖^2 ≤ |a| * ‖M (A h)‖^2 :=
-          mul_le_mul_of_nonneg_right (le_abs_self a) (by positivity)
-      _ ≤ |a| * (‖M‖ * x)^2 := mul_le_mul_of_nonneg_left h0 (abs_nonneg a)
-      _ = |a| * ‖M‖^2 * x^2 := by ring
-  have b4 : c * ⟪M (M (M (C h))), M (M (M (C h)))⟫_ℝ ≤ |c| * ‖M‖^2 * y^2 := by
-    rw [real_inner_self_eq_norm_sq]
-    have h0 : ‖M (M (M (C h)))‖^2 ≤ (‖M‖ * y)^2 := pow_le_pow_left₀ (norm_nonneg _) hMC 2
-    calc c * ‖M (M (M (C h)))‖^2 ≤ |c| * ‖M (M (M (C h)))‖^2 :=
+    have h0 : ‖z‖^2 ≤ (‖M‖ * w)^2 := pow_le_pow_left₀ (norm_nonneg _) hz 2
+    calc c * ‖z‖^2 ≤ |c| * ‖z‖^2 :=
           mul_le_mul_of_nonneg_right (le_abs_self c) (by positivity)
-      _ ≤ |c| * (‖M‖ * y)^2 := mul_le_mul_of_nonneg_left h0 (abs_nonneg c)
-      _ = |c| * ‖M‖^2 * y^2 := by ring
+      _ ≤ |c| * (‖M‖ * w)^2 := mul_le_mul_of_nonneg_left h0 (abs_nonneg c)
+      _ = |c| * ‖M‖^2 * w^2 := by ring
+  have b2 := sq a _ _ hMA
+  have b4 := sq c _ _ hMC
   -- bound 3
   have hsym : ⟪M (M (A h)), C h⟫_ℝ = ⟪A h, M (M (C h))⟫_ℝ := by
     rw [hs, hs]

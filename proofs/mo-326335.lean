@@ -21,7 +21,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_326335.main := by
     (summable_jacobiTheta₂_term_iff z τ).2 hτ
   have hneg : ∀ n : ℤ, jacobiTheta₂_term n (-z) τ = jacobiTheta₂_term (-n) z τ := by
     intro n
-    unfold jacobiTheta₂_term
+    simp only [jacobiTheta₂_term]
     congr 1
     push_cast; ring
   have h1 : Summable (fun n : ℕ => jacobiTheta₂_term (n : ℤ) z τ) :=
@@ -31,15 +31,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_326335.main := by
   have h3 : ∑' n : ℤ, jacobiTheta₂_term n z τ = (∑' n : ℕ, jacobiTheta₂_term (n : ℤ) z τ) +
       (∑' n : ℕ, jacobiTheta₂_term (-(n : ℤ)) z τ) - jacobiTheta₂_term 0 z τ :=
     Summable.tsum_of_nat_of_neg (f := fun n : ℤ => jacobiTheta₂_term n z τ) h1 h2
-  have h0 : jacobiTheta₂_term 0 z τ = 1 := by
-    rw [jacobiTheta₂_term]; simp
-  have e1 : OMA.S_mo_326335.truncated 0 z τ = ∑' n : ℕ, jacobiTheta₂_term (n : ℤ) z τ := by
-    unfold OMA.S_mo_326335.truncated
-    refine tsum_congr fun n => ?_
-    rw [Nat.cast_zero, sub_zero]
-  have e2 : OMA.S_mo_326335.truncated 0 (-z) τ = ∑' n : ℕ, jacobiTheta₂_term (-(n : ℤ)) z τ := by
-    unfold OMA.S_mo_326335.truncated
-    refine tsum_congr fun n => ?_
-    rw [Nat.cast_zero, sub_zero, hneg]
-  rw [e1, e2, jacobiTheta₂, h3, h0]
+  have h0 : jacobiTheta₂_term 0 z τ = 1 := by simp [jacobiTheta₂_term]
+  rw [jacobiTheta₂, h3, h0]
+  simp [OMA.S_mo_326335.truncated, hneg]
   ring

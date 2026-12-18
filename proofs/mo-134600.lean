@@ -12,10 +12,7 @@ lemma key (xi : Bool) (t : ℂ) (ht : t ≠ 0) (hw : weight xi t ≠ 0) :
     simp only [weight, h, mul_zero]
   rw [riemannZeta_def_of_ne_zero ht]
   unfold completed weight
-  calc (if xi then t * (t - 1) / 2 else 1) * completedRiemannZeta t
-      = (if xi then t * (t - 1) / 2 else 1) * completedRiemannZeta t
-          * (Complex.Gammaℝ t / Complex.Gammaℝ t) := by rw [div_self hG, mul_one]
-    _ = _ := by ring
+  field_simp
 
 lemma symm (xi : Bool) (t : ℂ) : completed xi (1 - t) = completed xi t := by
   unfold completed
@@ -56,15 +53,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_134600.main := by
   have sy := OMA.P_mo_134600.symm xi s
   have e1 : completed xi s * (deriv (weight xi) s / weight xi s)
       = deriv (weight xi) s * riemannZeta s := by
-    calc _ = deriv (weight xi) s * riemannZeta s * (weight xi s / weight xi s) := by
-          rw [kS]; ring
-      _ = _ := by rw [div_self hw, mul_one]
+    rw [kS]; field_simp
   have e2 : completed xi s * (deriv (weight xi) (1 - s) / weight xi (1 - s))
       = deriv (weight xi) (1 - s) * riemannZeta (1 - s) := by
-    calc _ = deriv (weight xi) (1 - s) * riemannZeta (1 - s)
-          * (weight xi (1 - s) / weight xi (1 - s)) := by
-          rw [← sy, kT]; ring
-      _ = _ := by rw [div_self hw', mul_one]
+    rw [← sy, kT]; field_simp
   have hCD : completed xi s * D + N = 0 := by
     simp only [D, N]
     linear_combination e1 + e2 + heq

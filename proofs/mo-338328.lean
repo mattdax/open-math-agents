@@ -13,12 +13,10 @@ noncomputable def f (x : ℝ) : ℝ := by
   exact if IsQ x then 1 else 0
 
 lemma f_pos {x : ℝ} (h : IsQ x) : f x = 1 := by
-  unfold f
-  rw [if_pos h]
+  unfold f; exact if_pos h
 
 lemma f_neg {x : ℝ} (h : ¬ IsQ x) : f x = 0 := by
-  unfold f
-  rw [if_neg h]
+  unfold f; exact if_neg h
 
 lemma r1 {x : ℝ} (h : IsQ x) : IsQ (5 / 4 * x) := by
   obtain ⟨q, rfl⟩ := h
@@ -83,15 +81,13 @@ lemma nolim : ¬ ∃ L : ℝ, Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 L) := by
     show (0 : ℝ) < 1 / ((n : ℝ) + 1)
     positivity
   have hbase2 : Tendsto (fun n : ℕ => Real.sqrt 2 * (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
-    have := hbase.const_mul (Real.sqrt 2)
-    simpa using this
+    simpa using hbase.const_mul (Real.sqrt 2)
   have hs2 : Tendsto (fun n : ℕ => Real.sqrt 2 * (1 / ((n : ℝ) + 1))) atTop (𝓝[>] (0 : ℝ)) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨hbase2, Eventually.of_forall (fun n => ?_)⟩
     show (0 : ℝ) < Real.sqrt 2 * (1 / ((n : ℝ) + 1))
     positivity
-  have e1 : ∀ n : ℕ, f (1 / ((n : ℝ) + 1)) = 1 := by
-    intro n
-    exact f_pos ⟨1 / ((n : ℚ) + 1), by push_cast; ring⟩
+  have e1 : ∀ n : ℕ, f (1 / ((n : ℝ) + 1)) = 1 := fun n =>
+    f_pos ⟨1 / ((n : ℚ) + 1), by push_cast; ring⟩
   have e2 : ∀ n : ℕ, f (Real.sqrt 2 * (1 / ((n : ℝ) + 1))) = 0 := by
     intro n
     apply f_neg
@@ -102,18 +98,9 @@ lemma nolim : ¬ ∃ L : ℝ, Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 L) := by
     rw [hq]
     have : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     field_simp
-  have t1 : Tendsto (fun n : ℕ => (1 : ℝ)) atTop (𝓝 L) := by
-    have := hL.comp hs1
-    refine this.congr (fun n => ?_)
-    exact e1 n
-  have t2 : Tendsto (fun n : ℕ => (0 : ℝ)) atTop (𝓝 L) := by
-    have := hL.comp hs2
-    refine this.congr (fun n => ?_)
-    exact e2 n
-  have l1 : L = 1 := tendsto_nhds_unique t1 tendsto_const_nhds
-  have l2 : L = 0 := tendsto_nhds_unique t2 tendsto_const_nhds
-  rw [l1] at l2
-  exact one_ne_zero l2
+  have l1 : L = 1 := tendsto_nhds_unique ((hL.comp hs1).congr e1) tendsto_const_nhds
+  have l2 : L = 0 := tendsto_nhds_unique ((hL.comp hs2).congr e2) tendsto_const_nhds
+  exact one_ne_zero (l1.symm.trans l2)
 
 end OMA.Aux338328
 

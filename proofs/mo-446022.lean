@@ -49,16 +49,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_446022.main) := by
   have hnorm_smul : ∀ c : ℝ, ‖c • e‖ = |c| := fun c => by
     rw [OMA_mo_446022.norm_fin1]
     simp [he0]
-  have h00 : Real.cos (‖x 0 - x 0‖ ^ (1 / 2 : ℝ)) = 1 := by simp
-  have h11 : Real.cos (‖x 1 - x 1‖ ^ (1 / 2 : ℝ)) = 1 := by simp
-  have h22 : Real.cos (‖x 2 - x 2‖ ^ (1 / 2 : ℝ)) = 1 := by simp
   have h01 : Real.cos (‖x 0 - x 1‖ ^ (1 / 2 : ℝ)) = -1 := by
     have h1 : ‖x 0 - x 1‖ = Real.pi ^ 2 := by
       change ‖(0 : EuclideanSpace ℝ (Fin 1)) - (Real.pi ^ 2) • e‖ = Real.pi ^ 2
       rw [zero_sub, norm_neg, hnorm_smul, abs_of_nonneg (sq_nonneg _)]
     rw [h1, ← Real.sqrt_eq_rpow, Real.sqrt_sq hpi.le, Real.cos_pi]
-  have h10 : Real.cos (‖x 1 - x 0‖ ^ (1 / 2 : ℝ)) = -1 := by
-    rw [norm_sub_rev]; exact h01
   have h12 : Real.cos (‖x 1 - x 2‖ ^ (1 / 2 : ℝ)) = -1 := by
     have h1 : ‖x 1 - x 2‖ = Real.pi ^ 2 := by
       change ‖(Real.pi ^ 2) • e - (2 * Real.pi ^ 2) • e‖ = Real.pi ^ 2
@@ -66,15 +61,11 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_446022.main) := by
       have : Real.pi ^ 2 - 2 * Real.pi ^ 2 = -(Real.pi ^ 2) := by ring
       rw [this, abs_neg, abs_of_nonneg (sq_nonneg _)]
     rw [h1, ← Real.sqrt_eq_rpow, Real.sqrt_sq hpi.le, Real.cos_pi]
-  have h21 : Real.cos (‖x 2 - x 1‖ ^ (1 / 2 : ℝ)) = -1 := by
-    rw [norm_sub_rev]; exact h12
   have h02 : Real.cos (‖x 0 - x 2‖ ^ (1 / 2 : ℝ)) = Real.cos (Real.sqrt 2 * Real.pi) := by
     have h1 : ‖x 0 - x 2‖ = 2 * Real.pi ^ 2 := by
       change ‖(0 : EuclideanSpace ℝ (Fin 1)) - (2 * Real.pi ^ 2) • e‖ = 2 * Real.pi ^ 2
       rw [zero_sub, norm_neg, hnorm_smul, abs_of_nonneg (by positivity)]
     rw [h1, ← Real.sqrt_eq_rpow, Real.sqrt_mul (by norm_num), Real.sqrt_sq hpi.le]
-  have h20 : Real.cos (‖x 2 - x 0‖ ^ (1 / 2 : ℝ)) = Real.cos (Real.sqrt 2 * Real.pi) := by
-    rw [norm_sub_rev]; exact h02
   have hcos_neg : Real.cos (Real.sqrt 2 * Real.pi) < 0 := by
     have h1 : (1 : ℝ) < Real.sqrt 2 := by
       rw [Real.lt_sqrt (by norm_num)]; norm_num
@@ -82,5 +73,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_446022.main) := by
       rw [Real.sqrt_lt' (by norm_num)]; norm_num
     exact Real.cos_neg_of_pi_div_two_lt_of_lt (by nlinarith) (by nlinarith)
   simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Pi.star_apply, star_trivial,
-    Fin.sum_univ_three, h00, h11, h22, h01, h10, h12, h21, h02, h20] at hpsd
+    Fin.sum_univ_three, sub_self, norm_zero, Real.zero_rpow (by norm_num : (1 / 2 : ℝ) ≠ 0),
+    Real.cos_zero, norm_sub_rev (x 1) (x 0), norm_sub_rev (x 2) (x 1), norm_sub_rev (x 2) (x 0),
+    h01, h12, h02] at hpsd
   linarith

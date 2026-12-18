@@ -21,11 +21,9 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R5_H2_R3_H2_R2.H1 := by
     have herase : ((U.erase x).card : ℝ) + 1 = U.card := by
       exact_mod_cast Finset.card_erase_add_one hx
     change ((A.filter hit).card : ℝ) ≤ d at hlow
-    have hsmall : d * ((U.erase x).card : ℝ) < C.card := by
-      nlinarith [congrArg (fun t : ℝ => d * t) herase]
-    have hmarks : ∀ M ∈ C, ∀ j, p M j ∈ U.erase x := by
-      intro M hM j
-      obtain ⟨hMA, hmiss⟩ := Finset.mem_filter.mp hM
-      exact Finset.mem_erase.mpr ⟨fun he => hmiss ⟨j, he⟩, hp M hMA j⟩
-    obtain ⟨B, hBC, hB, hdeg⟩ := ih _ (Finset.erase_ssubset hx) C hmarks hsmall
+    obtain ⟨B, hBC, hB, hdeg⟩ := ih _ (Finset.erase_ssubset hx) C
+      (fun M hM j => by
+        obtain ⟨hMA, hmiss⟩ := Finset.mem_filter.mp hM
+        exact Finset.mem_erase.mpr ⟨fun he => hmiss ⟨j, he⟩, hp M hMA j⟩)
+      (by nlinarith [congrArg (fun t : ℝ => d * t) herase])
     exact ⟨B, hBC.trans (Finset.filter_subset _ _), hB, hdeg⟩

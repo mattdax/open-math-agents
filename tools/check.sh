@@ -41,7 +41,14 @@ fi
 # Only the end of the log is kept, and it is cut here: one argument may not exceed 128 KB, and a long compiler log used
 # to make python fail to start, leaving an empty verdict ("checker produced no verdict") for a proof that just failed.
 emit() { local L="${3:-}"; [ "${#L}" -le 6000 ] || L="${L: -6000}"
-  python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); d.update(verdict=sys.argv[2], reason=sys.argv[3], log=sys.argv[4][-6000:]); print(json.dumps(d, ensure_ascii=False))' "$LINT" "$1" "$2" "$L" > "$OUT"; }
+  python3 -I -c '
+import json, os, sys
+d = json.loads(sys.argv[1])
+# Replace undecodable compiler bytes before writing the UTF-8 verdict.
+log = os.fsencode(sys.argv[4]).decode(sys.getfilesystemencoding(), errors="replace")
+d.update(verdict=sys.argv[2], reason=sys.argv[3], log=log[-6000:])
+print(json.dumps(d, ensure_ascii=False))
+' "$LINT" "$1" "$2" "$L" > "$OUT"; }
 if [ $LINT_OK -ne 0 ]; then emit rejected "lint: $(python3 -I -c 'import json,sys;print("; ".join(json.loads(sys.argv[1])["errors"]))' "$LINT")"; exit 1; fi
 if [[ ${3:-} == --batch-lint-only ]]; then
   printf '%s\n' "$LINT" > "$OUT"

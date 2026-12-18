@@ -11,18 +11,14 @@ noncomputable def pointComplex (s : Set E) : Geometry.SimplicialComplex ℝ E wh
   faces := {t | ∃ x ∈ s, t = {x}}
   isRelLowerSet_faces := by
     rintro a ⟨x, hx, rfl⟩
-    refine ⟨Finset.singleton_nonempty x, ?_⟩
-    intro b hb hbne
-    refine ⟨x, hx, ?_⟩
-    exact (Finset.Nonempty.subset_singleton_iff hbne).mp hb
+    exact ⟨Finset.singleton_nonempty x, fun b hb hbne => ⟨x, hx, (Finset.Nonempty.subset_singleton_iff hbne).mp hb⟩⟩
   indep := by
     rintro t ⟨x, hx, rfl⟩
     exact affineIndependent_of_subsingleton ℝ _
   inter_subset_convexHull := by
     rintro t u ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
     intro z hz
-    simp only [Finset.coe_singleton, convexHull_singleton, Set.mem_inter_iff,
-      Set.mem_singleton_iff] at hz
+    simp only [Finset.coe_singleton, convexHull_singleton, Set.mem_inter_iff, Set.mem_singleton_iff] at hz
     obtain ⟨rfl, rfl⟩ := hz
     simp
 
@@ -31,19 +27,15 @@ theorem pointComplex_space (s : Set E) : (pointComplex s).space = s := by
   rw [Geometry.SimplicialComplex.mem_space_iff]
   constructor
   · rintro ⟨t, ⟨x, hx, rfl⟩, hz⟩
-    simp only [Finset.coe_singleton, convexHull_singleton, Set.mem_singleton_iff] at hz
-    rw [hz]; exact hx
-  · intro hz
-    exact ⟨{z}, ⟨z, hz, rfl⟩, by simp⟩
+    simp_all
+  · exact fun hz => ⟨{z}, ⟨z, hz, rfl⟩, by simp⟩
 
 theorem pointComplex_pa (s : Set E) (f : E → E) :
     OMA.S_mo_104379.PiecewiseAffineOn (pointComplex s) f := by
   rintro t ⟨x, hx, rfl⟩
   refine ⟨AffineMap.const ℝ E (f x), ?_⟩
   intro z hz
-  simp only [Finset.coe_singleton, convexHull_singleton, Set.mem_singleton_iff] at hz
-  subst hz
-  simp
+  simp_all
 
 theorem homeo (s : Set E) (ho : IsOpen s) (hc : Convex ℝ s) (hne : s.Nonempty) :
     ∃ f g : E → E, ContinuousOn f s ∧ Continuous g ∧
@@ -58,10 +50,8 @@ theorem homeo (s : Set E) (ho : IsOpen s) (hc : Convex ℝ s) (hne : s.Nonempty)
   have hp0 : ∀ z, 0 ≤ p z := fun z => gauge_nonneg z
   have hmem : ∀ z, z ∈ t ↔ p z < 1 := by
     intro z
-    have := setOfPred_gauge_lt_one_eq_self_of_isOpen htc ht0 hto
-    constructor
-    · intro hz; rw [← this] at hz; exact hz
-    · intro hz; rw [← this]; exact hz
+    rw [← setOfPred_gauge_lt_one_eq_self_of_isOpen htc ht0 hto]
+    rfl
   have hsm : ∀ (c : ℝ) (z : E), 0 ≤ c → p (c • z) = c * p z := by
     intro c z hc'
     rw [hp, gauge_smul_of_nonneg hc', smul_eq_mul]

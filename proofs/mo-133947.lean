@@ -1,7 +1,5 @@
 import OMAStatements.S_mo_133947
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib
 
 namespace OMA.P_mo_133947
 open Polynomial
@@ -13,13 +11,11 @@ theorem poly_key {K : Type} [Field K] (q : ℕ) (hp : ((q + 3 : ℕ) : K) = 0)
   have d0 : ∀ a : K[X], derivative (a ^ (q + 3)) = 0 := by
     intro a; rw [derivative_pow, hp]; simp
   have hq2 : ((q + 2 : ℕ) : K) = -1 := by
-    have h1 := hp; push_cast at h1 ⊢; linear_combination h1
+    push_cast at hp ⊢; linear_combination hp
   have e' := congrArg derivative e
   rw [← mul_pow, d0, derivative_mul, d0, zero_mul, zero_add] at e'
   have hQ : derivative (f * g ^ (q + 2) - X * f ^ (q + 3)) = 0 := by
-    rcases mul_eq_zero.mp e'.symm with h0 | h0
-    · exact absurd (pow_eq_zero_iff (by omega) |>.mp h0) hk
-    · exact h0
+    exact (mul_eq_zero.mp e'.symm).resolve_left fun h0 => hk (pow_eq_zero_iff (by omega) |>.mp h0)
   rw [derivative_sub, derivative_mul, derivative_mul, derivative_pow, derivative_X, d0, hq2,
     show q + 2 - 1 = q + 1 by omega] at hQ
   simp only [map_neg, map_one, mul_zero, add_zero, one_mul, neg_one_mul] at hQ
@@ -33,12 +29,10 @@ theorem poly_key {K : Type} [Field K] (q : ℕ) (hp : ((q + 3 : ℕ) : K) = 0)
   by_cases hd : derivative f = 0
   · rw [hd, mul_zero] at hf
     exact hf0 (pow_eq_zero_iff (by omega) |>.mp hf)
-  · have hn : f.natDegree ≠ 0 := by
-      intro hn
-      rw [Polynomial.eq_C_of_natDegree_eq_zero hn, derivative_C] at hd
-      exact hd rfl
+  · have hn : f.natDegree ≠ 0 := fun hn => hd (by
+      rw [Polynomial.eq_C_of_natDegree_eq_zero hn, derivative_C])
     have hlt := Polynomial.natDegree_derivative_lt hn
-    have h1 : (f ^ (q + 3)).natDegree = (q + 3) * f.natDegree := natDegree_pow f (q + 3)
+    have h1 := natDegree_pow f (q + 3)
     have h2 : (C c ^ (q + 2) * derivative f).natDegree = (derivative f).natDegree := by
       rw [← C_pow, natDegree_C_mul (pow_ne_zero _ hc.ne_zero)]
     rw [hf, h2] at h1
@@ -53,7 +47,7 @@ open Polynomial in
 theorem OMA.solution : type_of% @OMA.S_mo_133947.main := by
   intro k₀ _ p _ _ hp2
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 3 := ⟨p - 3, by omega⟩
-  haveI : CharP (RatFunc k₀) (q + 3) :=
+  have : CharP (RatFunc k₀) (q + 3) :=
     charP_of_injective_algebraMap (algebraMap k₀ (RatFunc k₀)).injective (q + 3)
   refine ⟨?_, ?_⟩
   · intro x y hxy
@@ -75,17 +69,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_133947.main := by
       field_simp at hxy
       apply mul_left_cancel₀ hg
       linear_combination hxy
-    have hf0 : f = 0 := OMA.P_mo_133947.poly_key q (CharP.cast_eq_zero k₀ (q + 3)) f g h k
+    have hf0 := OMA.P_mo_133947.poly_key q (CharP.cast_eq_zero k₀ (q + 3)) f g h k
       (RatFunc.isCoprime_num_denom x) (RatFunc.denom_ne_zero y) e
-    have hx0 : x = 0 := RatFunc.num_eq_zero_iff.mp hf0
-    refine ⟨hx0, ?_⟩
-    rw [hx0] at hxy
-    simp at hxy
-    exact hxy
+    have hx0 := RatFunc.num_eq_zero_iff.mp hf0
+    exact ⟨hx0, by simpa [hx0] using hxy⟩
   · intro L _ _ α hα
-    haveI : CharP L (q + 3) :=
+    have : CharP L (q + 3) :=
       charP_of_injective_algebraMap (algebraMap (RatFunc k₀) L).injective (q + 3)
-    haveI : Fact (q + 3).Prime := ‹_›
+    have : Fact (q + 3).Prime := ‹_›
     set T := algebraMap (RatFunc k₀) L RatFunc.X
     refine ⟨{
       toFun := fun z => ⟨(z ^ (q + 3), z - α * z ^ (q + 3)), by

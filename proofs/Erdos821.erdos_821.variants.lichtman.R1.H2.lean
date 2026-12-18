@@ -1,5 +1,4 @@
 import OMAReductions.R_Erdos821_erdos_821_variants_lichtman_R1
-import Mathlib
 
 /-!
 Step H2 of Erdos821.erdos_821.variants.lichtman.R1. The totient of a product of k distinct
@@ -15,27 +14,23 @@ namespace OMA.P1Erdos821H2
 
 theorem tot_prod (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     Nat.totient (∏ p ∈ s, p) = ∏ p ∈ s, (p - 1) := by
-  have h := Nat.totient_mul_prod_primeFactors (∏ p ∈ s, p)
-  rw [Nat.primeFactors_prod hs] at h
+  rw [Nat.totient_eq_div_primeFactors_mul, Nat.primeFactors_prod hs]
   have hpos : 0 < ∏ p ∈ s, p := Finset.prod_pos (fun p hp => (hs p hp).pos)
-  rw [mul_comm (∏ p ∈ s, p) (∏ p ∈ s, (p - 1))] at h
-  exact Nat.eq_of_mul_eq_mul_right hpos h
+  rw [Nat.div_self hpos, one_mul]
 
 theorem fin_fiber (n : ℕ) (hn : 0 < n) : {m : ℕ | Nat.totient m = n}.Finite := by
   apply (Set.finite_Iic (n * (n + 1) ^ (n + 2))).subset
   intro m hm
-  have hm' : Nat.totient m = n := hm
+  change Nat.totient m = n at hm
   have hm0 : m ≠ 0 := by
     rintro rfl
-    rw [Nat.totient_zero] at hm'
+    rw [Nat.totient_zero] at hm
     omega
   have hsub : m.primeFactors ⊆ Finset.range (n + 2) := by
     intro p hp
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    have h1 : Nat.totient p ∣ Nat.totient m :=
-      Nat.totient_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hp)
-    rw [Nat.totient_prime hpp, hm'] at h1
-    have := Nat.le_of_dvd hn h1
+    have := Nat.le_of_dvd hn (by
+      simpa [Nat.totient_prime (Nat.prime_of_mem_primeFactors hp), hm] using
+        Nat.totient_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hp))
     rw [Finset.mem_range]
     omega
   have hprod : ∏ p ∈ m.primeFactors, p ≤ (n + 1) ^ (n + 2) := by
@@ -47,7 +42,7 @@ theorem fin_fiber (n : ℕ) (hn : 0 < n) : {m : ℕ | Nat.totient m = n}.Finite 
       _ ≤ (n + 1) ^ (n + 2) := Nat.pow_le_pow_right (by omega)
           (by simpa using Finset.card_le_card hsub)
   have key := Nat.totient_mul_prod_primeFactors m
-  rw [hm'] at key
+  rw [hm] at key
   have h1 : 0 < ∏ p ∈ m.primeFactors, (p - 1) := Finset.prod_pos (fun p hp => by
     have := (Nat.prime_of_mem_primeFactors hp).two_le
     omega)
@@ -59,9 +54,9 @@ theorem fin_fiber (n : ℕ) (hn : 0 < n) : {m : ℕ | Nat.totient m = n}.Finite 
 
 end OMA.P1Erdos821H2
 
-open scoped Classical in
 open OMA.P1Erdos821H2 in
 theorem OMA.solution : OMA.R_Erdos821_erdos_821_variants_lichtman_R1.H2 := by
+  classical
   unfold OMA.R_Erdos821_erdos_821_variants_lichtman_R1.H2
   intro P X B k z hP hX hB hz hlt
   set L := Nat.log 2 (X ^ k) with hL
@@ -106,11 +101,9 @@ theorem OMA.solution : OMA.R_Erdos821_erdos_821_variants_lichtman_R1.H2 := by
       · by_cases hqB : q ≤ B
         · have h2 := hq.two_le
           have hi : q - 1 < B := by omega
-          have h1 : min (n.factorization (q - 1 + 1)) L = min (m.factorization (q - 1 + 1)) L :=
-            congrArg (fun f => (f ⟨q - 1, hi⟩ : Fin (L + 1)).val) hnm
-          rw [show q - 1 + 1 = q by omega, min_eq_left (hbound n hn q),
-            min_eq_left (hbound m hm q)] at h1
-          exact h1
+          simpa [enc, show q - 1 + 1 = q by omega,
+            min_eq_left (hbound n hn q), min_eq_left (hbound m hm q)] using
+              congrArg (fun f => (f ⟨q - 1, hi⟩ : Fin (L + 1)).val) hnm
         · rw [Nat.factorization_eq_zero_of_not_dvd (fun h => hqB (hn'.2 q hq h)),
             Nat.factorization_eq_zero_of_not_dvd (fun h => hqB (hm'.2 q hq h))]
       · rw [Nat.factorization_eq_zero_of_not_prime n hq, Nat.factorization_eq_zero_of_not_prime m hq]
@@ -149,12 +142,9 @@ theorem OMA.solution : OMA.R_Erdos821_erdos_821_variants_lichtman_R1.H2 := by
       ((S.filter (fun s => tot s = n) : Finset (Finset ℕ)) : Set (Finset ℕ)) := by
     intro s hs s' hs' h
     rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hs hs'
-    have h' : ∏ p ∈ s, p = ∏ p ∈ s', p := h
-    have e1 := Nat.primeFactors_prod (fun p hp => hP p (hs.1.1 hp))
-    have e2 := Nat.primeFactors_prod (fun p hp => hP p (hs'.1.1 hp))
-    calc s = (∏ p ∈ s, p).primeFactors := e1.symm
-      _ = (∏ p ∈ s', p).primeFactors := by rw [h']
-      _ = s' := e2
+    change (∏ p ∈ s, p) = (∏ p ∈ s', p) at h
+    rw [← Nat.primeFactors_prod (fun p hp => hP p (hs.1.1 hp)), h,
+      Nat.primeFactors_prod (fun p hp => hP p (hs'.1.1 hp))]
   have hfib : (S.filter (fun s => tot s = n)).card ≤ Erdos821.g n := by
     calc (S.filter (fun s => tot s = n)).card
         = ((S.filter (fun s => tot s = n)).image (fun s => ∏ p ∈ s, p)).card :=

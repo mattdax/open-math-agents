@@ -7,15 +7,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_419638.main := by
   have hW_not_small : ¬ Small.{0} W := by
     intro hsmall
     apply hW
-    obtain ⟨α, ⟨e⟩⟩ := hsmall
-    refine ⟨ZFSet.range (fun a : α => (e.symm a).1), ?_⟩
-    intro y
-    rw [ZFSet.mem_range]
-    constructor
-    · intro hy
-      exact ⟨e ⟨y, hy⟩, by simp⟩
-    · rintro ⟨a, rfl⟩
-      exact (e.symm a).2
+    let x := ZFSet.coeEquiv.symm ⟨W, hsmall⟩
+    have hx : (x : Set ZFSet.{0}) = W := by
+      exact congrArg Subtype.val
+        (ZFSet.coeEquiv.apply_symm_apply ⟨W, hsmall⟩)
+    exact ⟨x, fun y => by rw [← hx]; rfl⟩
   have hW_ge : Cardinal.univ.{0, 1} ≤ #W := by
     by_contra hlt
     push Not at hlt
@@ -38,20 +34,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_419638.main := by
       _ ≤ Cardinal.sum (fun _ : Ordinal.{0} => Cardinal.univ.{0, 1}) := by
           apply Cardinal.sum_le_sum
           intro o
-          have hsmall_vN : Small.{0} {x : ZFSet.{0} | x ∈ ZFSet.vonNeumann (Order.succ o)} := by
-            obtain ⟨p, hp⟩ := Quotient.exists_rep (ZFSet.vonNeumann (Order.succ o))
-            have hsurj : Function.Surjective (fun a : p.Type =>
-                (⟨ZFSet.mk (p.Func a), by
-                  show ZFSet.mk (p.Func a) ∈ ZFSet.vonNeumann (Order.succ o)
-                  rw [← hp]
-                  exact ⟨a, PSet.Equiv.refl _⟩⟩ : {x : ZFSet.{0} | x ∈ ZFSet.vonNeumann (Order.succ o)})) := by
-              rintro ⟨x, hx⟩
-              obtain ⟨q, rfl⟩ := Quotient.exists_rep x
-              rw [← hp] at hx
-              obtain ⟨a, ha⟩ := hx
-              refine ⟨a, Subtype.ext ?_⟩
-              exact Quotient.sound ha.symm
-            exact small_of_surjective hsurj
+          have hsmall_vN : Small.{0} {x : ZFSet.{0} | x ∈ ZFSet.vonNeumann (Order.succ o)} :=
+            ZFSet.small_coe _
           have hsmall : Small.{0} {x : ZFSet.{0} | x.rank ≤ o} := by
             have hsub : {x : ZFSet.{0} | x.rank ≤ o} ⊆ {x : ZFSet.{0} | x ∈ ZFSet.vonNeumann (Order.succ o)} := by
               intro x hx
